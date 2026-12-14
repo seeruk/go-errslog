@@ -102,6 +102,25 @@ returned logger.
   `slog.Attr{Key: "upstream_error", Value: errslog.Value(err)}`. If `err` is `nil`, it returns
   `slog.AnyValue(nil)`.
 
+### Using with Other Handlers
+
+If you wrap your handler with others as well, such as
+[`slogctx`](https://github.com/seeruk/go-slogctx), put `errslog.NewHandler` on the outside, so that
+it sees errors first:
+
+```go
+logger := slog.New(errslog.NewHandler(
+	slogctx.NewHandler(slog.NewTextHandler(os.Stdout, nil), requestIDAttrs),
+))
+```
+
+Some handlers resolve attributes added with `Logger.With` straight away, as `slogctx` does after
+`Logger.WithGroup`. If one of those is on the outside, an error that implements `slog.LogValuer` has
+already been replaced with its `LogValue` when it reaches `errslog`, so it isn't rendered.
+
+Errors added by the handlers inside `errslog.NewHandler` (e.g. by a `slogctx` extractor) aren't
+rendered either, so pass those to `errslog.Attr` or `errslog.Value` where they're added.
+
 ## Output
 
 An error is logged as a group of three attributes, under whatever key it's logged with (`error`
