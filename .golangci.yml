@@ -1,0 +1,31 @@
+version: "2"
+
+linters:
+  settings:
+    errorlint:
+      # errslog walks the error tree itself, so it checks each error directly on purpose.
+      asserts: false
+  enable:
+    - copyloopvar
+    - errorlint
+    - gocritic
+    - gosec
+    - intrange
+    - misspell
+    - modernize
+    - nolintlint
+    - perfsprint
+    - revive
+    - thelper
+    - unparam
+    - usetesting
+  exclusions:
+    rules:
+      # Examples and tests use made-up credentials on purpose.
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofumpt
